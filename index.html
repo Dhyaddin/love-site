@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You, Sayang</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-soft: #fff5f7;
+      --bg-warm: #fff9f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+    html, body { height: 100%; margin: 0; }
+
+    @keyframes float-hearts {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+      50% { transform: translateY(-20px) rotate(10deg); opacity: 1; }
+    }
+    @keyframes float-sparkle {
+      0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.4; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+    }
+    @keyframes bloom {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes pulse-heart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+    @keyframes fade-up {
+      0% { transform: translateY(30px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes bokeh {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.5); }
+    }
+
+    .float-heart { animation: float-hearts 3s ease-in-out infinite; }
+    .float-sparkle { animation: float-sparkle 4s ease-in-out infinite; }
+    .pulse-heart { animation: pulse-heart 0.6s ease-in-out 3; }
+    .fade-up { animation: fade-up 0.8s ease-out forwards; }
+    .bokeh-dot {
+      animation: bokeh 5s ease-in-out infinite;
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(8px);
+    }
+
+    .locket-container { perspective: 600px; cursor: pointer; }
+    .locket-lid { transition: transform 0.8s ease; transform-origin: left center; }
+    .locket-container.open .locket-lid { transform: rotateY(-160deg); }
+
+    .gallery-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.8s ease, opacity 0.5s ease;
+      opacity: 0;
+    }
+    .gallery-panel.show { max-height: 2300px; opacity: 1; }
+    .message-section { display: none; }
+    .message-section.show { display: block; }
+    .btn-response { transition: all 0.3s ease; }
+    .btn-response:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(244, 163, 178, 0.4); }
+    .flower-cascade .flower { opacity: 0; }
+    .flower-cascade.show .flower { animation: bloom 0.6s ease-out forwards; }
+    .full-content { display: none; }
+    .full-content.show { display: block; }
+    .media-card {
+      border: 1px solid #f9c5d1;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(244, 163, 178, 0.12);
+    }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app-wrapper" class="w-full h-full overflow-auto" style="background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-warm) 50%, var(--bg-soft) 100%);">
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+      <div class="float-heart absolute text-pink-200 text-2xl" style="top:10%;left:8%;animation-delay:0s;">♥</div>
+      <div class="float-heart absolute text-pink-100 text-lg" style="top:25%;left:85%;animation-delay:1s;">♥</div>
+      <div class="float-sparkle absolute text-yellow-200 text-sm" style="top:40%;left:20%;animation-delay:0.5s;">✦</div>
+      <div class="float-heart absolute text-pink-200 text-xl" style="top:60%;left:75%;animation-delay:2s;">♥</div>
+      <div class="float-sparkle absolute text-yellow-300 text-xs" style="top:70%;left:45%;animation-delay:1.5s;">✧</div>
+      <div class="float-heart absolute text-pink-100 text-lg" style="top:85%;left:15%;animation-delay:0.8s;">♥</div>
+      <div class="float-sparkle absolute text-yellow-200 text-sm" style="top:15%;left:55%;animation-delay:2.5s;">✦</div>
+      <div class="bokeh-dot" style="top:20%;left:70%;width:60px;height:60px;background:rgba(255,182,193,0.3);animation-delay:0s;"></div>
+      <div class="bokeh-dot" style="top:50%;left:30%;width:80px;height:80px;background:rgba(255,215,0,0.15);animation-delay:2s;"></div>
+      <div class="bokeh-dot" style="top:75%;left:60%;width:50px;height:50px;background:rgba(255,192,203,0.25);animation-delay:1s;"></div>
+    </div>
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/70 border-b border-pink-100 px-4 py-3">
+      <div class="max-w-xl mx-auto flex items-center justify-center gap-3">
+        <button class="locket-container" id="locket" title="Click to open our memories" aria-label="Open memories panel">
+          <svg width="48" height="48" viewBox="0 0 48 48" class="drop-shadow-md">
+            <ellipse cx="24" cy="24" rx="18" ry="20" fill="#f4a3b2" stroke="#d4848f" stroke-width="1.5" />
+            <ellipse cx="24" cy="24" rx="14" ry="16" fill="#fff0f3" stroke="#e8a0b0" stroke-width="1" />
+            <text x="24" y="28" text-anchor="middle" font-size="10" fill="#d4848f" font-weight="600">♥</text>
+            <g class="locket-lid">
+              <ellipse cx="24" cy="24" rx="18" ry="20" fill="#f7b8c4" stroke="#d4848f" stroke-width="1.5" />
+              <ellipse cx="24" cy="24" rx="14" ry="16" fill="#fce4ec" stroke="#e8a0b0" stroke-width="1" />
+              <circle cx="24" cy="12" r="3" fill="#d4af37" stroke="#b8960c" stroke-width="0.5" />
+              <path d="M22 8 L24 5 L26 8" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round" />
+              <text x="24" y="27" text-anchor="middle" font-size="7" fill="#c97a8a" font-weight="600">Us</text>
+            </g>
+          </svg>
+        </button>
+        <h1 id="page-title" class="text-lg font-bold text-pink-700">For You, Sayang</h1>
+      </div>
+    </header>
+
+    <section class="gallery-panel" id="gallery-panel">
+      <div class="max-w-xl mx-auto px-4 py-6">
+        <h2 class="text-center text-pink-600 font-semibold text-lg mb-4">Our Memories Together 💕</h2>
+        <div class="grid grid-cols-2 gap-3 mb-2">
+          <figure class="media-card aspect-square">
+            <img src="assets/photos/photo1.jpeg" alt="Memory photo 1" class="w-full h-full object-cover" loading="lazy" />
+          </figure>
+          <figure class="media-card aspect-square">
+            <img src="assets/photos/photo2.jpeg" alt="Memory photo 2" class="w-full h-full object-cover" loading="lazy" />
+          </figure>
+          <figure class="media-card aspect-square">
+            <img src="assets/photos/photo3.jpeg" alt="Memory photo 3" class="w-full h-full object-cover" loading="lazy" />
+          </figure>
+          <figure class="media-card aspect-square">
+            <img src="assets/photos/photo4.jpeg" alt="Memory photo 4" class="w-full h-full object-cover" loading="lazy" />
+          </figure>
+          <figure class="media-card aspect-square col-span-2 w-full max-w-[15rem] mx-auto">
+            <img src="assets/photos/photo5.jpeg" alt="Memory photo 5" class="w-full h-full object-cover" loading="lazy" />
+          </figure>
+        </div>
+        <p class="text-center text-pink-300 text-xs">All your photos are already loaded here 🤍</p>
+      </div>
+    </section>
+
+    <main class="relative z-10 max-w-xl mx-auto px-5 py-8">
+      <section class="text-center mb-8">
+        <div class="relative inline-block">
+          <span class="absolute -top-2 -left-4 text-2xl opacity-60 rotate-12">🌸</span>
+          <span class="absolute -top-3 right-0 text-xl opacity-50 -rotate-6">🌷</span>
+          <span class="absolute bottom-0 -left-6 text-lg opacity-40 rotate-45">🌺</span>
+          <div class="bg-white/80 rounded-3xl p-6 shadow-sm border border-pink-100">
+            <div class="text-5xl mb-2">🐱💕🐱</div>
+            <p class="text-pink-500 text-sm font-medium">Two little cats, one big love</p>
+            <div class="mt-3 flex justify-center gap-1 text-lg">
+              <span>🌸</span><span>🌼</span><span>🌸</span><span>🌼</span><span>🌸</span>
+            </div>
+          </div>
+          <span class="absolute -bottom-2 right-2 text-xl opacity-50 rotate-12">🌸</span>
+        </div>
+      </section>
+
+      <section class="text-center mb-8 px-4">
+        <div class="bg-gradient-to-r from-pink-100 to-rose-100 border-2 border-pink-300 rounded-2xl p-6 shadow-sm">
+          <p class="text-pink-700 font-bold text-lg mb-3">💕 Hey Beautiful! 💕</p>
+          <p class="text-pink-600 text-sm mb-4">Click the locket at the top to see our photos and videos together!</p>
+          <div class="flex justify-center">
+            <svg width="40" height="40" viewBox="0 0 48 48" class="drop-shadow-md animate-bounce">
+              <ellipse cx="24" cy="24" rx="18" ry="20" fill="#f4a3b2" stroke="#d4848f" stroke-width="1.5" />
+              <ellipse cx="24" cy="24" rx="14" ry="16" fill="#fff0f3" stroke="#e8a0b0" stroke-width="1" />
+              <text x="24" y="28" text-anchor="middle" font-size="10" fill="#d4848f" font-weight="600">♥</text>
+              <g class="locket-lid">
+                <ellipse cx="24" cy="24" rx="18" ry="20" fill="#f7b8c4" stroke="#d4848f" stroke-width="1.5" />
+                <ellipse cx="24" cy="24" rx="14" ry="16" fill="#fce4ec" stroke="#e8a0b0" stroke-width="1" />
+                <circle cx="24" cy="12" r="3" fill="#d4af37" stroke="#b8960c" stroke-width="0.5" />
+                <path d="M22 8 L24 5 L26 8" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round" />
+                <text x="24" y="27" text-anchor="middle" font-size="7" fill="#c97a8a" font-weight="600">Us</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="text-center mb-8" id="open-section">
+        <button id="open-msg-btn" class="btn-response bg-gradient-to-r from-pink-400 to-pink-500 text-white font-semibold px-8 py-4 rounded-full shadow-lg text-lg">💌 Open Message</button>
+      </section>
+
+      <section class="message-section" id="message-section">
+        <div class="flower-cascade show flex flex-wrap justify-center gap-2 mb-6" id="flower-cascade">
+          <span class="flower text-3xl" style="animation-delay:0.1s;">🌺</span>
+          <span class="flower text-2xl" style="animation-delay:0.2s;">🌸</span>
+          <span class="flower text-4xl" style="animation-delay:0.3s;">🌷</span>
+          <span class="flower text-2xl" style="animation-delay:0.4s;">🌺</span>
+          <span class="flower text-3xl" style="animation-delay:0.5s;">🌸</span>
+          <span class="flower text-xl" style="animation-delay:0.6s;">💐</span>
+          <span class="flower text-3xl" style="animation-delay:0.7s;">🌷</span>
+          <span class="flower text-2xl" style="animation-delay:0.8s;">🌺</span>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md border border-pink-100 p-4 mb-6 fade-up">
+          <p class="text-pink-600 font-semibold text-center mb-3 text-sm">My Apology Videos For You 🎥</p>
+          <div class="grid grid-cols-1 gap-4">
+            <div class="media-card p-2">
+              <p class="text-pink-500 text-xs font-semibold text-center pb-2">Video 1</p>
+              <video class="w-full rounded-lg" controls preload="metadata" poster="assets/photos/photo2.jpeg">
+                <source src="assets/videos/video1.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+            <div class="media-card p-2">
+              <p class="text-pink-500 text-xs font-semibold text-center pb-2">Video 2</p>
+              <video class="w-full rounded-lg" controls preload="metadata" poster="assets/photos/photo4.jpeg">
+                <source src="assets/videos/video2.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 mb-8 fade-up" style="animation-delay:0.3s;">
+          <button id="btn-forgive" class="btn-response w-full bg-gradient-to-r from-pink-400 to-rose-400 text-white font-bold py-4 px-6 rounded-full shadow-md text-base">💗 I Forgive You</button>
+          <button id="btn-mad" class="btn-response w-full bg-gradient-to-r from-gray-400 to-gray-500 text-white font-bold py-4 px-6 rounded-full shadow-md text-base">😤 I'm Mad, Not Apologizing</button>
+        </div>
+
+        <div id="heart-burst" class="text-center mb-6 min-h-[40px]"></div>
+
+        <div class="full-content" id="full-content">
+          <div class="bg-white/90 rounded-3xl p-6 sm:p-8 shadow-sm border border-pink-100 fade-up">
+            <div class="text-center mb-4">
+              <span class="text-3xl">💌</span>
+              <h3 class="text-pink-700 font-bold text-xl mt-2">My Heart to Yours</h3>
+            </div>
+            <div class="text-pink-900/80 leading-relaxed space-y-4 text-sm sm:text-base">
+              <p>Sayang, I've been walking alone thinking about everything, and it hit me so hard. I've been too much. I realized that my attitude and the words I used didn't reflect how much I actually treasure you. I wanted to communicate simply, but I ended up making things complicated, and for that, I am so deeply sorry.</p>
+              <p>I minta maaf sebab biarkan you go through that night alone. It breaks my heart knowing I wasn't there to comfort you when you needed me most. Instead of being your safe harbor, I went away to find my own peace, and I realize now how lonely that must have felt for you. In every argument, I'd rather lose the battle just to win your heart back; I'm sorry for choosing my pride over your peace.</p>
+              <p>I'm just a human who makes mistakes, but I promise I don't want to lose you. I lagi sanggup hilang diri sendiri daripada hilang you. I know I've been ego too, and I hate how that ego started to eat away at us. Being deeply loved by someone gives you strength, while loving someone deeply gives you courage, and I'm learning to be courageous enough to fix my flaws just for us. I don't want to repeat the past; I want to grow better and softer every day when I'm with you.</p>
+              <p>If I could reach back in time and replace every tear you cried alone with a hug, I would. I know my words can't be taken back, and I can't erase the hurt I caused, but I cannot change the shadows of yesterday, so I promise to be the light that guides us through tomorrow. I will spend my days trying to heal those wounds and keeping you close to my side. You are my everything. I minta maaf sangat-sangat, sayang. Please forgive me? &lt;33</p>
+            </div>
+            <div class="text-center mt-6 text-2xl">🌸 💕 🌸</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative z-10 text-center py-6 text-pink-300 text-xs">
+      Made with all my love, for you 💗
+    </footer>
+  </div>
+
+  <script>
+    let madButtonClicks = 0;
+    const madButtonMessages = [
+      "Really? 😔",
+      "Come on... 💔",
+      "Still mad? 🥺",
+      "Sayang pleeeease? 😭",
+      "I promise I'll do better! 💕",
+      "Just one more click? 🥹",
+      "I miss you already... 😢"
+    ];
+
+    function triggerHearts() {
+      const container = document.getElementById("heart-burst");
+      container.innerHTML = "";
+      for (let i = 0; i < 8; i += 1) {
+        const heart = document.createElement("span");
+        heart.textContent = "💕";
+        heart.className = "inline-block pulse-heart text-2xl mx-1";
+        heart.style.animationDelay = `${i * 0.1}s`;
+        container.appendChild(heart);
+      }
+
+      document.getElementById("full-content").classList.add("show");
+      setTimeout(() => {
+        document.getElementById("full-content").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 400);
+    }
+
+    document.getElementById("locket").addEventListener("click", () => {
+      document.getElementById("locket").classList.toggle("open");
+      document.getElementById("gallery-panel").classList.toggle("show");
+    });
+
+    document.getElementById("open-msg-btn").addEventListener("click", () => {
+      document.getElementById("open-section").style.display = "none";
+      document.getElementById("message-section").classList.add("show");
+      document.getElementById("message-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("btn-forgive").addEventListener("click", triggerHearts);
+
+    document.getElementById("btn-mad").addEventListener("click", function () {
+      if (madButtonClicks < madButtonMessages.length) {
+        this.textContent = madButtonMessages[madButtonClicks];
+        madButtonClicks += 1;
+      } else {
+        this.textContent = "Okay fine, I forgive you 🥺💕";
+        this.disabled = true;
+        triggerHearts();
+      }
+    });
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
